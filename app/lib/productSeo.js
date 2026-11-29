@@ -161,7 +161,26 @@ function buildProtectedTitleTokens({vendor, sku} = {}) {
   return protectedTokens;
 }
 
-function formatTitlePiece(piece, {isFirst, protectedTokens} = {}) {
+// Words that are followed by a letter grade or type, e.g. "Type A", "Class B".
+// That letter is kept as a capital instead of being read as the word "a".
+const LETTER_LABEL_WORDS = new Set([
+  'type',
+  'class',
+  'series',
+  'size',
+  'grade',
+  'model',
+  'style',
+  'version',
+  'mark',
+  'category',
+  'plan',
+  'option',
+  'section',
+  'part',
+]);
+
+function formatTitlePiece(piece, {isFirst, previousWord, protectedTokens} = {}) {
   if (!piece) return piece;
   if (piece === '&') return '&';
 
@@ -171,6 +190,10 @@ function formatTitlePiece(piece, {isFirst, protectedTokens} = {}) {
   }
 
   if (/\d/.test(piece)) {
+    return piece.toUpperCase();
+  }
+
+  if (/^[a-z]$/i.test(piece) && LETTER_LABEL_WORDS.has(previousWord)) {
     return piece.toUpperCase();
   }
 
@@ -192,6 +215,7 @@ export function formatProductTitleCase(title = '', {vendor, sku} = {}) {
 
   const protectedTokens = buildProtectedTitleTokens({vendor, sku});
   let isFirstWord = true;
+  let previousWord = '';
 
   return value
     .split(/(\s+)/)
@@ -204,9 +228,13 @@ export function formatProductTitleCase(title = '', {vendor, sku} = {}) {
           if (part === '-' || part === '/') return part;
           const next = formatTitlePiece(part, {
             isFirst: isFirstWord,
+            previousWord,
             protectedTokens,
           });
-          if (part.trim()) isFirstWord = false;
+          if (part.trim()) {
+            isFirstWord = false;
+            previousWord = part.toLowerCase();
+          }
           return next;
         })
         .join('');
