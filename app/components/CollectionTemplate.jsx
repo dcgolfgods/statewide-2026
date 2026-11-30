@@ -10,6 +10,7 @@ import { Pagination } from 'swiper/modules';
 import { CustomSelect } from './CustomSelect';
 import { useMatches } from 'react-router';
 import { FindModelPopup } from './FindModel';
+import { getCollectionSearchKey } from '~/lib/collectionSearchKey';
 import {
   CustomPagination,
   IconUp, IconDown
@@ -136,13 +137,31 @@ const CollectionTemplate = ({
   item,
   customer,
   searchQuery,
-  noFilter
+  noFilter,
+  initialSearch,
+  initialCollectionData,
 }) => {
   const [root] = useMatches();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const pageFromUrl = getPageFromSearch(search);
+  // Server-rendered first page (JS Rendering Audit): only used when it was
+  // made for exactly these filters, so the first browser render matches the HTML.
+  const initialSearchMatches =
+    !!initialSearch &&
+    initialSearch.key ===
+      getCollectionSearchKey({
+        vendor,
+        applianceType,
+        partType,
+        model,
+        searchQuery: searchQuery || '',
+        page: pageFromUrl,
+      });
+  const skipNextLoadingRef = useRef(initialSearchMatches);
   const [collectionData, setCollectionData] = useState(() => {
+    // Loader copy first, so server HTML and the first browser render agree.
+    if (initialCollectionData) return normalizeCollectionData(initialCollectionData);
     if (collectionDataMemoryCache) return collectionDataMemoryCache;
     const cached = readCollectionDataFromSession();
     if (cached) {
@@ -153,16 +172,16 @@ const CollectionTemplate = ({
   });
   const shop = root.data.shop;
   const [userSelected, setUserSelected] = useState(false);
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialSearchMatches)
   const [page, setPage] = useState(pageFromUrl);
   const belowDiscriptionRef = useRef(null);
-  const [pageCount, setPageCount] = useState(0);
+  const [pageCount, setPageCount] = useState(initialSearchMatches ? initialSearch.nbPages : 0);
   const [query, setQuery] = useState(searchQuery);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(initialSearchMatches ? initialSearch.nbHits : 0);
   const [popup, showPopup] = useState(false);
   const [findpopup, showFindPopup] = useState(false);
 
-  const [results, setResults] = useState([]);
+  const [results, setResults] = useState(initialSearchMatches ? initialSearch.hits : []);
   const [vendors, setVendors] = useState([]);
   const [productTypes, setProductTypes] = useState([]);
   const [meta1, setMeta1] = useState([]);
@@ -372,7 +391,12 @@ const CollectionTemplate = ({
 
   const handleSearch = async () => {
     try {
-      setLoading(true)
+      // No Algolia client yet (first render / hydration): keep what is shown.
+      if (!index) return;
+      // First search after server-rendered results: refresh quietly, no skeleton.
+      const silent = skipNextLoadingRef.current;
+      skipNextLoadingRef.current = false;
+      if (!silent) setLoading(true)
       let facetFilters = [];
       if (!noFilter) {
         if (selectedVendor) {
@@ -623,6 +647,18 @@ const CollectionTemplate = ({
     const queryString = params.toString();
     setPage(nextPage);
     navigate(`${pathname}${queryString ? `?${queryString}` : ''}`);
+  };
+
+  // Real page links so Google can reach products past page 1 (JS Rendering Audit).
+  const getPageHref = (value) => {
+    const params = new URLSearchParams(search);
+    if (value > 0) {
+      params.set('page', String(value + 1));
+    } else {
+      params.delete('page');
+    }
+    const queryString = params.toString();
+    return `${pathname}${queryString ? `?${queryString}` : ''}`;
   };
 
   const handleSelectVendor = (value) => {
@@ -989,7 +1025,8 @@ const CollectionTemplate = ({
               Model Number
               <span className="relative status-label-tooltip">
                 <i className="text-[#00aeef] fa fa-info-circle ml-1"></i>
-                <div className="text-[#00aeef] absolute left-[100%] font-bold py-[2px] rounded-[5px] bg-white z-[1] px-[5px] availability-info-tooltip"><div className="availability-info-point-inner"></div><div className="availability-info-text text-[8.4px]"><a rel="nofollow" className="text-[#00aeef] availability-info-link">How to find your model no. </a></div></div>
+                {/* spans, not divs: a <div> inside this <p> is invalid HTML and breaks hydration of the server-rendered page */}
+                <span className="text-[#00aeef] absolute left-[100%] font-bold py-[2px] rounded-[5px] bg-white z-[1] px-[5px] availability-info-tooltip"><span className="availability-info-point-inner"></span><span className="availability-info-text block text-[8.4px]"><a rel="nofollow" className="text-[#00aeef] availability-info-link">How to find your model no. </a></span></span>
               </span>
 
 
@@ -1094,7 +1131,7 @@ const CollectionTemplate = ({
       </ul>}
       </div>
       {pageCount > 1 &&
-        <CustomPagination currentPage={page} onPageChange={handlePageClick} totalPages={pageCount} />}
+        <CustomPagination currentPage={page} onPageChange={handlePageClick} totalPages={pageCount} getPageHref={getPageHref} />}
       {count <= 0 && !loading && <NoResult showFindPopup={showFindPopup} />}
 
       {/* <div className="page-title  py-[6px] lg:hidden">

@@ -8,6 +8,7 @@ import {seoPayload} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server'
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {getRouteSeoMeta} from '~/lib/meta';
+import {getCollectionPrerender} from '~/lib/collectionPrerender.server';
 
 export const meta = ({matches}) => getRouteSeoMeta(matches);
 
@@ -156,7 +157,22 @@ console.log("existItem",existItem)
       }
     }
   }
+  // First page of products + SEO copy in the server HTML (JS Rendering Audit).
+  const {vendor, appliance_type, part_type} = getCollectionFilterTitle(
+    brandCollection,
+    applianceTypeCollection,
+    partTypeCollection,
+  );
+  const prerender = await getCollectionPrerender({
+    context,
+    request,
+    vendor,
+    applianceType: appliance_type,
+    partType: part_type,
+    model,
+  });
   return json({
+    prerender,
     brandCollection,
     applianceTypeCollection,
     partTypeCollection,
@@ -165,7 +181,7 @@ console.log("existItem",existItem)
   });
 }
 export default function BrandPage() {
-  let { applianceTypeCollection, brandCollection, partTypeCollection, model, blogs, blog, articles, pageType,recentlyViewedBlogs, item } = useLoaderData();
+  let { applianceTypeCollection, brandCollection, partTypeCollection, model, blogs, blog, articles, pageType,recentlyViewedBlogs, item, prerender } = useLoaderData();
   if(pageType == 'blogs'){
     return <BlogsPage recentlyViewedBlogs={recentlyViewedBlogs} blogs={blogs} blog={blog} articles={articles} />
   }
@@ -232,5 +248,5 @@ export default function BrandPage() {
 
   // if(brandCollection?.collection?.top_description){
   // }
-  return <CollectionPage  collection={partTypeCollection.collection} vendor={vendor} applianceType={appliance_type} partType={part_type} model={model} />;
+  return <CollectionPage  collection={partTypeCollection.collection} vendor={vendor} applianceType={appliance_type} partType={part_type} model={model} prerender={prerender} />;
 }

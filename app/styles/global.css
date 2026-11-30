@@ -1237,7 +1237,8 @@
       list-style: none;
     }
   
-    .pagination button {
+    .pagination button,
+    .pagination a.page-link {
       background-color: #fff;
       border: 1px solid #ddd;
       color: #1e5097;
@@ -1248,14 +1249,16 @@
       padding: .5rem .75rem;
       position: relative;
     }
-    .pagination button:hover{
+    .pagination button:hover,
+    .pagination a.page-link:hover{
       background-color: #eceeef;
         border-color: #ddd;
         color: #014c8c;
         text-decoration: none;
     }
   
-    .pagination button.active,.pagination button.active:hover {
+    .pagination button.active,.pagination button.active:hover,
+    .pagination a.page-link.active,.pagination a.page-link.active:hover {
       background-color: #1e5097;
       border-color: #1e5097;
       color: #fff;
