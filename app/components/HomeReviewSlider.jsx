@@ -7,7 +7,7 @@ import {Swiper, SwiperSlide} from 'swiper/react';
 import {Autoplay, Navigation, Controller} from 'swiper/modules';
 import {DEFAULT_LOCALE} from '~/lib/utils';
 
-export function HomeReviews({skipResources}) {
+export function HomeReviewSlider({skipResources}) {
   return (
     <>
       <DeskHomeReviews skipResources={skipResources} />

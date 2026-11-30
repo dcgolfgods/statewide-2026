@@ -2941,3 +2941,16 @@
 .about-statewide-text ul { list-style: disc; padding-left: 1.25em; text-align: left; }
 .about-statewide-text a { color: #1e5097; text-decoration: underline; }
 .about-statewide-text strong, .about-statewide-text b { font-weight: 700; }
+
+/* Homepage reviews/images slider before Swiper starts (and with JS off):
+   all slides are in the HTML for SEO, but only the first sets the height,
+   the same as Swiper's autoHeight, so the blocks below don't move. */
+.home-reviews .swiper:not(.swiper-initialized) .swiper-wrapper,
+.home-images .swiper:not(.swiper-initialized) .swiper-wrapper {
+  align-items: flex-start;
+}
+.home-reviews .swiper:not(.swiper-initialized) .swiper-slide:not(:first-child),
+.home-images .swiper:not(.swiper-initialized) .swiper-slide:not(:first-child) {
+  height: 0;
+  overflow: hidden;
+}
