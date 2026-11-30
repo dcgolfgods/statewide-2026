@@ -27,8 +27,15 @@ import {metaDescription} from '../lib/meta-description.server';
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {fetchAnnouncements} from '~/lib/announcements';
 import {getRouteSeoMeta} from '~/lib/meta';
+import {getCollectionHeading} from '~/lib/collectionHeadings';
 
-export const meta = ({matches}) => getRouteSeoMeta(matches);
+export const meta = ({matches, location}) => {
+  // SEO-approved meta titles for listed collection URLs (GoodDay #4420).
+  const heading = getCollectionHeading(location?.pathname);
+  return heading?.title
+    ? getRouteSeoMeta(matches, {title: heading.title, titleTemplate: '%s'})
+    : getRouteSeoMeta(matches);
+};
 
 const pages = ["appliance-service",'conditions-of-use','ssl-secure','privacy-policy','reviews','commercial-credit-application','findyourmodel','service-repairs','contactus','deliveries-returns','aboutus',"coronavirus-update",'all-brands','trade-promotion-terms-conditions']
 

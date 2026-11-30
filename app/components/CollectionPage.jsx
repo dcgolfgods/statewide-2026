@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { CollectionProductSkeleton } from './CollectionProductSkeleton';
+import { getCollectionHeading } from '~/lib/collectionHeadings';
 
 const CollectionPage = (props) => {
   const [ClientComponent, setClientComponent] = useState(null);
+  const { pathname } = useLocation();
+  // Server-rendered H1 shown until the full page loads; keep it the same as
+  // the SEO-approved H1 for listed URLs (GoodDay #4420).
   const fallbackTitle =
+    getCollectionHeading(pathname)?.h1 ||
     props?.title || props?.collection?.title || 'Spare Parts';
 
   useEffect(() => {

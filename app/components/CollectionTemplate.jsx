@@ -3,6 +3,7 @@ import Select from 'react-select';
 import { AlgoliaProduct } from './AlgoliaProduct';
 import { CollectionProductSkeleton } from './CollectionProductSkeleton';
 import { useLocation, useNavigate } from 'react-router';
+import {getCollectionHeading} from '~/lib/collectionHeadings';
 import { Image } from '@shopify/hydrogen';
 import { convertTitleToHandle, DEFAULT_LOCALE, excludeAppliances, excludeBrands, getPricesData, makeLastWordSingular } from '~/lib/utils';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -282,6 +283,12 @@ const CollectionTemplate = ({
   if(collectionLongTitle.toLowerCase().includes("sudz")) {
     collectionLongTitle = "Sudz";
     collectionLongTitle1 = "Sudz";
+  }
+
+  // SEO-approved H1 for listed collection URLs (GoodDay #4420).
+  const headingOverride = getCollectionHeading(pathname);
+  if (headingOverride?.h1) {
+    collectionLongTitle = headingOverride.h1;
   }
   useEffect(() => {
     const handleKeyDown = (e) => {
