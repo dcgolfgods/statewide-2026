@@ -847,7 +847,8 @@ const CollectionTemplate = ({
   let showBannerValue = brandBanners.find((item) => item.brand == selectedVendor && item.appliance == selectedProductType && item.part == selectedMeta2)
   if (showBannerValue) {
     showBanner = true;
-    if (showBannerValue?.title) {
+    // Keep the SEO-approved H1 (GoodDay #4420) on pages that also have a banner.
+    if (showBannerValue?.title && !headingOverride?.h1) {
       collectionLongTitle = showBannerValue?.title;
     }
     if (showBannerValue?.hideLogo) {
