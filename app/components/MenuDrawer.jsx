@@ -1,27 +1,10 @@
-import {useEffect, useState} from 'react';
+import {MenuDrawer as MenuDrawerPanel} from './MenuDrawerPanel';
 
 /**
- * SSR shell: mobile menu UI loads from MenuDrawer.client.jsx
- * so it is excluded from the Oxygen/Remix server worker bundle.
+ * Mobile menu drawer. Rendered on the server (JS Rendering Audit) so every
+ * menu link, including the second and third levels, is in the first HTML.
+ * The drawer itself still slides in only when opened.
  */
 export function MenuDrawer(props) {
-  const [ClientComponent, setClientComponent] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    import('./MenuDrawer.client').then((mod) => {
-      if (isMounted) {
-        setClientComponent(() => mod.MenuDrawer);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (!ClientComponent) {
-    return null;
-  }
-
-  return <ClientComponent {...props} />;
+  return <MenuDrawerPanel {...props} />;
 }

@@ -192,14 +192,15 @@ function MenuMobileNav({ menu, onClose, active, thirdActive, setThirdActive, set
                     </Link>
                     {item.items.length > 0 && 
                     <div onClick={()=> { setActive(item.id); setThirdActive(''); }} className="flex justify-center items-center sublist-toggle-box w-[50px] h-[50px] border-l-[2px] border-[#e0e7f1]"><div className="mobile-arrow-right"></div></div>}
-                    {item.items.length > 0 && active == item.id && <SecondLevel data={data} setActive={setActive} thirdActive={thirdActive} setThirdActive={setThirdActive}  onClose={onClose} item={item} />}
+                    {/* Always in the HTML (hidden until opened) so Google can crawl the links - JS Rendering Audit */}
+                    {item.items.length > 0 && <SecondLevel hidden={active != item.id} data={data} setActive={setActive} thirdActive={thirdActive} setThirdActive={setThirdActive}  onClose={onClose} item={item} />}
                 </span>
             ))}
         </nav>
     );
 }
 
-function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, data }) {
+function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, data, hidden }) {
     const isBrandsMenu = normalizeTitle(item.title).toLowerCase() === 'brands';
 
     if (isBrandsMenu) {
@@ -223,7 +224,7 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
         );
 
         return (
-            <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto`}>
+            <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
                 <div className="nav-item-mobile back-first-level bg-[#8eb3e8]" onClick={() => { setThirdActive(''); setActive(''); }}>
                     <div className="mobile-menu-toggle">
                         <div className="mobile-arrow-left"></div>
@@ -267,7 +268,7 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
     }
 
     return(
-    <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${!setThirdActive && 'overflow-y-auto'}`}>
+    <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
     <div className='flex flex-col h-full justify-between pb-4'>
        <div>
         <div className="nav-item-mobile back-first-level bg-[#8eb3e8]" onClick={()=> { setThirdActive(''); setActive(''); }}>
@@ -291,11 +292,11 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
              </Link>
              {item.items.length > 0 && 
              <div onClick={()=> setThirdActive(item.id)} className="flex justify-center items-center sublist-toggle-box w-[50px] h-[50px] border-l-[2px] border-[#e0e7f1]"><div className="mobile-arrow-right"></div></div>}
-             {item.items.length > 0 && thirdActive == item.id && <ThirdLevel data={data} onClose={onClose} item={item} setThirdActive={setThirdActive} />}
+             {item.items.length > 0 && <ThirdLevel hidden={hidden || thirdActive != item.id} data={data} onClose={onClose} item={item} setThirdActive={setThirdActive} />}
          </span>
         })}
         </div>
-        <USPSMenu data={data} onNavigate={onClose} />
+        {!hidden && <USPSMenu data={data} onNavigate={onClose} />}
         </div>
         {/* {getViewAllCategoryLabel(item.title) && <span key={item.id} className="flex justify-between font-bold border-b-[2px] ">
              <Link
@@ -312,9 +313,9 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
     )
 }
 
-function ThirdLevel({ item, onClose, setThirdActive, data }) {
+function ThirdLevel({ item, onClose, setThirdActive, data, hidden }) {
     return (
-    <div className={`third-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[120] bg-white overflow-y-auto`}>
+    <div className={`third-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[120] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
         <div className='flex flex-col h-full justify-between pb-4'>
 
 <div>
@@ -351,7 +352,7 @@ function ThirdLevel({ item, onClose, setThirdActive, data }) {
                 </Link>
             </span>}
             </div>
-        <USPSMenu data={data} onNavigate={onClose} />
+        {!hidden && <USPSMenu data={data} onNavigate={onClose} />}
         </div>
 
     </div>

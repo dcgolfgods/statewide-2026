@@ -469,7 +469,8 @@ function DesktopHeader({ isHome, menu, siteNav, isCartOpen, openCart, closeCart,
                 >
                   {item.title}
                 </Link>
-                {selectedMenu == i && <Suspense fallback={null}><MegaMenuDesktop selectedLocale={selectedLocale} item={item} /></Suspense>}
+                {/* Always in the HTML so Google can crawl every menu link (JS Rendering Audit); shown on hover. */}
+                <MegaMenuDesktop open={selectedMenu == i} selectedLocale={selectedLocale} item={item} />
                 {selectedMenu == i && <div onMouseEnter={() => setSelectedMenu(-1)} className='megamenu-bg-overlay w-full second-level-main-menu h-[1000vh] z-[10] b-[40px] overflow-y-auto absolute mx-auto justify-center  left-0 right-0 top-full'></div>}
               </div>
             ))}
