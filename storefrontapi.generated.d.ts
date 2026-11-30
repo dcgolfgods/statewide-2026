@@ -473,6 +473,16 @@ export type AnnouncementsQuery = {
   };
 };
 
+export type CollectionCustomDataQueryVariables = StorefrontAPI.Exact<{
+  [key: string]: never;
+}>;
+
+export type CollectionCustomDataQuery = {
+  shop: {
+    customData?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  };
+};
+
 export type QuoteCartProductsQueryVariables = StorefrontAPI.Exact<{
   query: StorefrontAPI.Scalars['String']['input'];
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
@@ -3432,6 +3442,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query Announcements(\n    $type: String!\n    $first: Int!\n    $after: String\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    metaobjects(type: $type, first: $first, after: $after, reverse: true) {\n      nodes {\n        id\n        handle\n        updatedAt\n        fields {\n          key\n          value\n          reference {\n            ... on MediaImage {\n              image {\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n': {
     return: AnnouncementsQuery;
     variables: AnnouncementsQueryVariables;
+  };
+  '#graphql\n  query CollectionCustomData {\n    shop {\n      customData: metafield(namespace: "custom", key: "custom_data") {\n        value\n      }\n    }\n  }\n': {
+    return: CollectionCustomDataQuery;
+    variables: CollectionCustomDataQueryVariables;
   };
   '#graphql\n  query QuoteCartProducts(\n    $query: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    products(first: 50, query: $query) {\n      nodes {\n        variants(first: 50) {\n          nodes {\n            id\n            sku\n          }\n        }\n      }\n    }\n  }\n': {
     return: QuoteCartProductsQuery;
