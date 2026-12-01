@@ -3,7 +3,7 @@ import {getPaginationVariables} from '@shopify/hydrogen';
 import invariant from 'tiny-invariant';
 import {CollectionPage, Article, AnnouncementDetail} from '~/components';
 import {useLoaderData} from 'react-router';
-import {seoPayload, customCollectionHeading} from '~/lib/seo.server';
+import {seoPayload, withGridItemList, customCollectionHeading} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server';
 import {
   COLLECTION_QUERY,
@@ -131,6 +131,8 @@ export async function loader({params, request, context}) {
       searchQuery: existItem?.searchQuery || '',
       noFilter: existItem?.noFilter || false,
     });
+    // Schema ItemList in the same order as the product grid.
+    seo = withGridItemList(seo, prerender?.search?.hits);
     return json({
       prerender,
       searchQuery: existItem?.searchQuery,
@@ -247,6 +249,8 @@ export async function loader({params, request, context}) {
     partType: part_type,
     model,
   });
+  // Schema ItemList in the same order as the product grid.
+  seo = withGridItemList(seo, prerender?.search?.hits);
   return json({
     prerender,
     brandCollection,

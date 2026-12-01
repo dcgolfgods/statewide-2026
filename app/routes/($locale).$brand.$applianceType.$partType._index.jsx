@@ -4,7 +4,7 @@ import invariant from 'tiny-invariant';
 import { COLLECTION_QUERY, getCollectionFilterTitle, BLOGS_QUERY, CUSTOME_COLLECTION_QUERY } from '~/lib/utils'
 import { CollectionPage, BlogsPage } from '~/components';
 import { useLoaderData } from 'react-router';
-import {seoPayload} from '~/lib/seo.server';
+import {seoPayload, withGridItemList} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server'
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {getRouteSeoMeta} from '~/lib/meta';
@@ -171,6 +171,8 @@ console.log("existItem",existItem)
     partType: part_type,
     model,
   });
+  // Schema ItemList in the same order as the product grid.
+  seo = withGridItemList(seo, prerender?.search?.hits);
   return json({
     prerender,
     brandCollection,
