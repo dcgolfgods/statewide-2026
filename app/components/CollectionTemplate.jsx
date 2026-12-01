@@ -3,6 +3,7 @@ import Select from 'react-select';
 import { AlgoliaProduct } from './AlgoliaProduct';
 import { CollectionProductSkeleton } from './CollectionProductSkeleton';
 import { useLocation, useNavigate } from 'react-router';
+import {getCollectionHeading} from '~/lib/collectionHeadings';
 import { Image } from '@shopify/hydrogen';
 import { convertTitleToHandle, DEFAULT_LOCALE, excludeAppliances, excludeBrands, getPricesData, makeLastWordSingular } from '~/lib/utils';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -301,6 +302,12 @@ const CollectionTemplate = ({
   if(collectionLongTitle.toLowerCase().includes("sudz")) {
     collectionLongTitle = "Sudz";
     collectionLongTitle1 = "Sudz";
+  }
+
+  // SEO-approved H1 for listed collection URLs (GoodDay #4420).
+  const headingOverride = getCollectionHeading(pathname);
+  if (headingOverride?.h1) {
+    collectionLongTitle = headingOverride.h1;
   }
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -876,7 +883,8 @@ const CollectionTemplate = ({
   let showBannerValue = brandBanners.find((item) => item.brand == selectedVendor && item.appliance == selectedProductType && item.part == selectedMeta2)
   if (showBannerValue) {
     showBanner = true;
-    if (showBannerValue?.title) {
+    // Keep the SEO-approved H1 (GoodDay #4420) on pages that also have a banner.
+    if (showBannerValue?.title && !headingOverride?.h1) {
       collectionLongTitle = showBannerValue?.title;
     }
     if (showBannerValue?.hideLogo) {
