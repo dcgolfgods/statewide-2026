@@ -92,16 +92,6 @@ export function ProductCard({
               </div>
             </div>
             <div className='product-form justify-around flex'>
-              <div className="qty hidden">
-                <div className="hiddenlg:flex text-[16px] items-center quantity-fields">
-                  <i className="fa fa-minus qty-more"></i>
-                  <input type="text" className="text-[14px] border-[1px] border-[#6b7280] text-center w-[50px] mx-[7px] p-[0] min-h-[25px] quantity-field" defaultValue="1" id="QuantityField-1210253" />
-                  <i className="fa fa-plus qty-less"></i>
-                </div>
-                <select defaultValue={1} className='lg:hidden text-center w-[50px] p-[0]'>
-                  {new Array(10).fill(undefined).map((val,i)=> <option key={i} value={i}>{i}</option>)}
-                </select>
-              </div>
               <div className='w-[45%] '>
               {firstVariant.availableForSale ? 
               <AddToCartButton

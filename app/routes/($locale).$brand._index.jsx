@@ -22,7 +22,7 @@ import {
 } from '~/lib/utils';
 import {CollectionPage, Page, Blogs, EGRC, Announcements} from '~/components';
 import {ProductPage} from '~/components';
-import {seoPayload, customCollectionHeading} from '~/lib/seo.server';
+import {seoPayload, customCollectionHeading, withGridItemList} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server';
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {fetchAnnouncements} from '~/lib/announcements';
@@ -166,6 +166,8 @@ export async function loader({params, request, context}) {
         searchQuery: existItem?.searchQuery || '',
         noFilter: existItem?.noFilter || false,
       });
+      // Schema ItemList in the same order as the product grid.
+      seo = withGridItemList(seo, prerender?.search?.hits);
       return json({
         prerender,
         searchQuery: existItem?.searchQuery,
@@ -265,6 +267,8 @@ export async function loader({params, request, context}) {
       partType: part_type,
       model,
     });
+    // Schema ItemList in the same order as the product grid.
+    seo = withGridItemList(seo, prerender?.search?.hits);
   }
   return json({
     prerender,

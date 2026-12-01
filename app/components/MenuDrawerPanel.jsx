@@ -136,7 +136,7 @@ export function MenuDrawer({ isOpen, onClose, menu, selectedLocale }) {
             <div className="flex justify-center items-center mobile-overlay-cross absolute right-0 h-[50px] w-[50px] text-[#e0e7f1] text-[2.5em]"><i className="fa fa-times-circle"></i></div>
                 </div>}
             <div className={`mobile-menu-drawer fixed top-0 left-0 bottom-0 h-full z-[110] bg-white w-[85%] transform transition-transform duration-300 ${!active && 'overflow-y-auto '} ${isOpen ? 'active translate-x-0' : '-translate-x-full'}`}>
-                <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Shop by Appliance Type</h4>
+                <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Shop by Appliance Type</p>
                 <MenuMobileNav data={data} active={active} thirdActive={thirdActive} setActive={setActive} setThirdActive={setThirdActive} menu={menu} onClose={handleCloseMenu} />
                 <OtherMenuItems onNavigate={handleCloseMenu} />
             </div>
@@ -361,7 +361,7 @@ function ThirdLevel({ item, onClose, setThirdActive, data, hidden }) {
 function Account({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>My Account</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>My Account</p>
             <div className='py-[10px]'>
                 <Link to="/account" className="relative block py-[5px] pl-[35px]" onClick={onNavigate}>
                     <i className="fa fa-user text-[19.2px] absolute left-[10px] top-1/2 -translate-y-1/2"></i>
@@ -379,7 +379,7 @@ function Account({ onNavigate }) {
 function Contact({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Contact us</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Contact us</p>
 
             <div className="mobile-menu-footer-links py-[10px]">
                 <div className="mobile-menu-footer-contact-box py-[5px]">
@@ -445,7 +445,7 @@ function Contact({ onNavigate }) {
 function CustomerService({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Customer Service</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Customer Service</p>
             <div className="mobile-menu-footer-links py-[10px]">
                 <a href="/contactus" onClick={onNavigate}>
                     <li className="mobile-link relative font-bold py-[5px] pl-[35px]">
@@ -476,7 +476,7 @@ function CustomerService({ onNavigate }) {
 function Blog({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Statewide Blog</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Statewide Blog</p>
             <div className="mobile-menu-footer-links py-[10px]">
                <a href="/blogs" onClick={onNavigate}>
                     <li className="mobile-link relative font-bold py-[5px] pl-[35px]">

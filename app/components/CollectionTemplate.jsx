@@ -1034,7 +1034,7 @@ const CollectionTemplate = ({
               <span className="relative status-label-tooltip">
                 <i className="text-[#00aeef] fa fa-info-circle ml-1"></i>
                 {/* spans, not divs: a <div> inside this <p> is invalid HTML and breaks hydration of the server-rendered page */}
-                <span className="text-[#00aeef] absolute left-[100%] font-bold py-[2px] rounded-[5px] bg-white z-[1] px-[5px] availability-info-tooltip"><span className="availability-info-point-inner"></span><span className="availability-info-text block text-[8.4px]"><a rel="nofollow" className="text-[#00aeef] availability-info-link">How to find your model no. </a></span></span>
+                <span className="text-[#00aeef] absolute left-[100%] font-bold py-[2px] rounded-[5px] bg-white z-[1] px-[5px] availability-info-tooltip"><span className="availability-info-point-inner"></span><span className="availability-info-text block text-[8.4px]"><span className="text-[#00aeef] availability-info-link">How to find your model no. </span></span></span>
               </span>
 
 

@@ -1064,3 +1064,34 @@ function truncate(str, num = 155) {
   }
   return str.slice(0, num - 3) + '...';
 }
+
+/**
+ * Collection pages: the visible grid comes from the Algolia search
+ * (collectionPrerender), not from Shopify's collection products. Rebuild the
+ * JSON-LD ItemList from those same hits so it lists the same products in the
+ * same order as the grid (JS Rendering Audit feedback). Leaves `seo` as it is
+ * when there are no hits.
+ */
+export function withGridItemList(seo, hits) {
+  if (!seo || !Array.isArray(seo.jsonLd) || !hits?.length) return seo;
+  const jsonLd = seo.jsonLd.map((entry) => {
+    const list = entry?.mainEntity;
+    if (entry?.['@type'] !== 'CollectionPage' || list?.['@type'] !== 'ItemList') {
+      return entry;
+    }
+    const origin = canonicalOrigin(entry.url || seo.url);
+    const itemListElement = hits
+      .filter((hit) => hit?.handle)
+      .map((hit, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: hit.title,
+        url: absoluteUrl(origin, `/${hit.handle}`),
+      }));
+    return {
+      ...entry,
+      mainEntity: {...list, numberOfItems: itemListElement.length, itemListElement},
+    };
+  });
+  return {...seo, jsonLd};
+}
