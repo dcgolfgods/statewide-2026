@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import Select from 'react-select';
 import { AlgoliaProduct } from './AlgoliaProduct';
 import { CollectionProductSkeleton } from './CollectionProductSkeleton';
+import { useMarketPrices } from '~/lib/useMarketPrices';
 import { useLocation, useNavigate } from 'react-router';
 import {getCollectionHeading} from '~/lib/collectionHeadings';
 import { Image } from '@shopify/hydrogen';
@@ -192,6 +193,8 @@ const CollectionTemplate = ({
   const [selectedMeta1, setSelectedMeta1] = useState(model);
   const [selectedMeta2, setSelectedMeta2] = useState(partType);
   const selectedLocale = root.data?.selectedLocale ?? DEFAULT_LOCALE;
+  // NZ tiles show Shopify's NZ price, same as the product page (GoodDay #4293).
+  const withMarketPrice = useMarketPrices(results, selectedLocale);
   const {
     preText,
     replaceTexts,
@@ -1131,9 +1134,7 @@ const CollectionTemplate = ({
 
       {!loading && count > 0 && <ul className="mt-[30px] mb-[50px] grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
         {results.map((hit, index) => {
-          const product = {
-            ...hit,
-          };
+          const product = withMarketPrice(hit);
           return <AlgoliaProduct loading={index <= 1 ? 'eager' : 'lazy'} shop={shop} selectedLocale={selectedLocale} customer={customer} showPopup={showPopup} key={hit.id} product={product} />;
         })}
       </ul>}

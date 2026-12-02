@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Select from 'react-select'
 import { AlgoliaProduct } from './AlgoliaProduct';
+import { useMarketPrices } from '~/lib/useMarketPrices';
 import { convertTitleToHandle, DEFAULT_LOCALE, getPricesData, excludeAppliances, excludeBrands, } from '~/lib/utils';
 import { useLocation, useNavigate } from 'react-router';
 import { CustomSelect } from './CustomSelect';
@@ -47,6 +48,8 @@ const SearchTemplate = ({ searchClient, searchTerm, customer }) => {
   const [selectedMeta1, setSelectedMeta1] = useState(null);
   const [selectedMeta2, setSelectedMeta2] = useState(null);
   const selectedLocale = root.data?.selectedLocale ?? DEFAULT_LOCALE;
+  // NZ tiles show Shopify's NZ price, same as the product page (GoodDay #4293).
+  const withMarketPrice = useMarketPrices(results, selectedLocale);
 
   const collectionTitle = `${selectedVendor ? selectedVendor : ''} ${selectedMeta1 ? selectedMeta1 : ''
     } ${selectedVendor || selectedMeta1 ? 'spare parts' : ''}`.trim();
@@ -562,9 +565,7 @@ const SearchTemplate = ({ searchClient, searchTerm, customer }) => {
 
       {count > 0 && <><ul className='my-[50px] grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4'>
         {results.map((hit) => {
-          const product = {
-            ...hit
-          }
+          const product = withMarketPrice(hit);
           return <AlgoliaProduct shop={shop} selectedLocale={selectedLocale} customer={customer} showPopup={showPopup} key={hit.id} product={product} />;
         })}
       </ul>
