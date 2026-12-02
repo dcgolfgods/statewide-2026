@@ -800,6 +800,19 @@ export function ProductForm({ tradeCustomer, variants, priceScaleFound, qtyPrice
                     </span>
                   </div>
                 }))} </>
+                : delayed ?
+                // Arriving Soon / Available to order parts can't promise fast
+                // shipping, so they show the price guarantee instead (Lucy, #4477).
+                <div className="text-[#00aeef] gap-[4px] availability flex items-center justify-left w-[75%] lg:w-full">
+                  <img
+                    src="https://cdn.shopify.com/s/files/1/0799/5929/4245/files/Group_1.webp?v=1770792414"
+                    alt=""
+                    className="icon mr-[2px] max-w-[20px]"
+                  />
+                  <span className="text-black font-bold text text-[15px]">
+                    Lowest Price Guarantee
+                  </span>
+                </div>
                 :
                 <div className="text-[#00aeef] gap-[4px] availability flex justify-left w-[75%] lg:w-full">
                   <img
