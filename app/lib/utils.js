@@ -1205,6 +1205,9 @@ query CollectionAndProductDetails(
   priceScale: metafield(namespace: "product_extended_property", key: "product_prices") {
     value
   }
+  rrp: metafield(namespace: "custom", key: "rrp") {
+    value
+  }
   alternate_products: metafield(namespace: "product_extended_property", key: "alternate_products") {
     value
   }
@@ -3256,3 +3259,21 @@ export const multiBuyCalc = (multiBuyPrice, shopMultiBuy) =>{
   .filter(item => item !== null);
   return qtyPrices;
 }
+
+// RRP promotion (custom.rrp, synced from the Sybiz RRP field, inc GST).
+// Compares the RRP with the price this customer actually sees, so retail,
+// Special and Trade customers each get their own saving. Returns null when
+// there is no RRP (empty or 0.00), the RRP isn't higher than the price, or
+// the store isn't showing AUD (the RRP is an Australian price).
+export const getRrpSaving = (rrpValue, priceAmount, currency) => {
+  if (currency !== 'AUD') return null;
+  const rrp = parseFloat(String(rrpValue ?? '').replace(/[^0-9.]/g, ''));
+  const price = parseFloat(priceAmount);
+  if (!(rrp > 0) || !(price > 0) || rrp - price < 0.005) return null;
+  const saving = rrp - price;
+  return {
+    rrp: rrp.toFixed(2),
+    saving: saving.toFixed(2),
+    percent: Math.round((saving / rrp) * 100),
+  };
+};

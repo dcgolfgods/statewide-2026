@@ -10,7 +10,7 @@ import {
   IconUp,
   IconDown,
 } from '~/components';
-import { productAvaibilityLabel, handleize, elementInViewport, calculatePriceIncludingTax, DEFAULT_LOCALE, convertTitleToHandle, businessDays, multiBuyCalc } from '~/lib/utils';
+import { productAvaibilityLabel, handleize, elementInViewport, calculatePriceIncludingTax, DEFAULT_LOCALE, convertTitleToHandle, businessDays, multiBuyCalc, getRrpSaving } from '~/lib/utils';
 import { UpsellProducts } from './UpsellProducts';
 import { useCart } from '~/components/cartContext';
 import { gtag_report_conversion, viewKlaviyoProduct } from './KlaviyoEvent';
@@ -226,6 +226,7 @@ function ProductPage({ product, shop, recommended }) {
   const isLG = product?.vendor?.toLowerCase() == 'lg' ? true : false;
   let priceDup = selectedVariant;
   let { currencyNarrowSymbol, amount, currencyCode } = useMoney(price);
+  const rrpSaving = getRrpSaving(product?.rrp?.value, price?.amount, currencyCode);
 
   let isLgFridge = false;
   if (lgSKUS.includes(product?.selectedVariant?.sku)) {
@@ -342,11 +343,20 @@ function ProductPage({ product, shop, recommended }) {
                 )}
 
 
+                {selectedVariant && stockLabel != "No Longer Available" && rrpSaving && (
+                  <p className="rrp-price text-[16px] text-[#6b7280] mb-1">
+                    RRP <span className="line-through">{currencyNarrowSymbol}{rrpSaving.rrp}</span>
+                  </p>
+                )}
                 {selectedVariant && stockLabel != "No Longer Available" && (
-                  <div className='flex mb-4'>
+                  <div className='flex flex-wrap items-center gap-y-2 mb-4'>
                     <h4 className="leading-[1] font-semibold lg:leading-normal price  text-[#254e93] text-[30px] mr-4">
                       {currencyNarrowSymbol}{amount} {currencyCode == "NZD" ? "NZ" : ""}
                     </h4>
+                    {rrpSaving &&
+                      <span className="rrp-saving mr-4 rounded-[4px] bg-[#e4002b] px-[10px] py-[4px] text-[15px] font-bold text-white whitespace-nowrap">
+                        Save {currencyNarrowSymbol}{rrpSaving.saving} ({rrpSaving.percent}%)
+                      </span>}
                     {qtyPrices.length > 0 && !priceScaleFound &&
                       <div className='flex lg:items-center'>
                         <div className='mr-2'>
