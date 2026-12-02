@@ -194,7 +194,11 @@ const CollectionTemplate = ({
   const [selectedMeta2, setSelectedMeta2] = useState(partType);
   const selectedLocale = root.data?.selectedLocale ?? DEFAULT_LOCALE;
   // NZ tiles show Shopify's NZ price, same as the product page (GoodDay #4293).
-  const withMarketPrice = useMarketPrices(results, selectedLocale);
+  const withMarketPrice = useMarketPrices(
+    results,
+    selectedLocale,
+    initialSearchMatches ? initialSearch.marketPrices : null,
+  );
   const {
     preText,
     replaceTexts,

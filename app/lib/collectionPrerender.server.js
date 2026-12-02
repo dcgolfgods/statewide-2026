@@ -4,6 +4,7 @@
 // only fill the page until then, so they must match what the client shows.
 
 import {getCollectionSearchKey} from './collectionSearchKey';
+import {getVariantPrices} from './variantPrices.server';
 
 const ALGOLIA_APP_ID = 'CW8UTBJWAG';
 // Public search-only key (same one the browser uses in CollectionPage.client).
@@ -195,10 +196,26 @@ export async function getCollectionPrerender({
       getCollectionCustomData(context.storefront),
     ]);
 
+    // NZ tiles show Shopify's NZ price (GoodDay #4293), so put it in the
+    // first HTML too instead of an empty price.
+    let marketPrices = null;
+    if (search?.hits?.length && context.storefront?.i18n?.country === 'NZ') {
+      try {
+        marketPrices = await getVariantPrices(
+          context.storefront,
+          search.hits.map((hit) => hit?.objectID),
+          'NZ',
+        );
+      } catch (error) {
+        console.error('NZ tile prices failed', error);
+      }
+    }
+
     return {
       search: search
         ? {
             ...search,
+            marketPrices,
             key: getCollectionSearchKey({
               vendor,
               applianceType,

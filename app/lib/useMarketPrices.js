@@ -8,15 +8,25 @@ import {useEffect, useState} from 'react';
  * `withPrice(hit)`, which gives the tile Shopify's price once it has loaded.
  * AU tiles are left as they are.
  */
-export function useMarketPrices(hits, selectedLocale) {
+export function useMarketPrices(hits, selectedLocale, initialPrices = null) {
   const isNz = selectedLocale?.currency === 'NZD';
   const ids = isNz
     ? [...new Set((hits || []).map((hit) => hit?.objectID).filter(Boolean))]
     : [];
-  const key = ids.join(',');
 
-  const [prices, setPrices] = useState({});
-  const [settled, setSettled] = useState({});
+  // Prices already loaded on the server (collection pages) skip the fetch.
+  const [prices, setPrices] = useState(() => (isNz && initialPrices) || {});
+  const [settled, setSettled] = useState(() => {
+    const done = {};
+    if (isNz && initialPrices) {
+      (hits || []).forEach((hit) => {
+        if (hit?.objectID) done[hit.objectID] = true;
+      });
+    }
+    return done;
+  });
+  const missing = ids.filter((id) => !settled[id] && prices[id] == null);
+  const key = missing.join(',');
 
   useEffect(() => {
     if (!key) return;

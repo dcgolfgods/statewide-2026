@@ -273,7 +273,7 @@ const [addingProduct,setAddingProduct] = useState(false);
             {stockLabel  != "No Longer Available" ? <div className="flex gap-4">
               <div className="w-full flex gap-4 xs justify-start px-[4px] lg:px-4  font-bold text-[16px]">
                 {/* <Money withoutTrailingZeros data={price} /> */}
-                {product?.pricePending ? <span className="invisible">$0.00</span> : <>{ findItem?.length > 0 && !priceScaleFound && 'From '}${price?.toFixed(2)} {selectedLocale?.currency=="NZD"?"NZ":""}</>}
+                {product?.pricePending ? <span aria-hidden="true">&nbsp;</span> : <>{ findItem?.length > 0 && !priceScaleFound && 'From '}${price?.toFixed(2)} {selectedLocale?.currency=="NZD"?"NZ":""}</>}
                 {/* {isDiscounted(price, compareAtPrice) && (
                   <CompareAtPrice
                     className={'opacity-50'}
