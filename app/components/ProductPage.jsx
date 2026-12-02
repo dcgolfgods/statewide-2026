@@ -838,15 +838,17 @@ function ProductDescription({ product, compatibility }) {
   let models = [];
   let { descriptionHtml, specification } = product;
   // const suitsPattern = /SUITS[^<]*|MODELS[^<]*/gi;
-  const suitsPattern = /SUITS(?!.*MODELS)[^<]*/gi;
+  // Only move "SUITS ..." text into the Models tab when it starts its own
+  // line/block. Mid-sentence text such as "... PART - DVBATT-0514D1 - SUITS
+  // DC44 DYSON MODEL" is part of the heading and must stay in the description.
+  const suitsPattern = /(?<=(?:^|>)\s*)SUITS(?!.*MODELS)[^<]*/gi;
   const matchedText = descriptionHtml.match(suitsPattern);
   // https://admin.shopify.com/store/statewide-appliances/products/9263945974053
-  let modifiedDescriptionHtml = descriptionHtml;
-  if (matchedText) {
-    matchedText.forEach(text => {
-      modifiedDescriptionHtml = modifiedDescriptionHtml.replace(text, '').trim();
-    });
-  }
+  // Remove only the matched blocks (by position), not the first copy of the
+  // same words, which may be inside the heading.
+  const modifiedDescriptionHtml = matchedText
+    ? descriptionHtml.replace(suitsPattern, '').trim()
+    : descriptionHtml;
   const modelsText = matchedText ? matchedText.join(' ') : '';
   if (product.models?.value) {
     models = JSON.parse(product.models?.value);

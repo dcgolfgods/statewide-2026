@@ -1,7 +1,35 @@
 import { useEffect } from 'react';
 
 
-export const CustomPagination = ({ totalPages, onPageChange, currentPage = 0 }) => {
+/**
+ * One pagination control. With `href` it is a real link (crawlable without
+ * JavaScript, JS Rendering Audit); a normal click still pages in place.
+ */
+const PageControl = ({ href, onClick, className = '', disabled, children }) => {
+    if (href) {
+        return (
+            <a
+                href={href}
+                className={`page-link ${className}`.trim()}
+                onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) return;
+                    event.preventDefault();
+                    onClick();
+                }}
+            >
+                {children}
+            </a>
+        );
+    }
+    return (
+        <button onClick={onClick} className={className} disabled={disabled}>
+            {children}
+        </button>
+    );
+};
+
+export const CustomPagination = ({ totalPages, onPageChange, currentPage = 0, getPageHref }) => {
+    const hrefFor = (page) => (getPageHref ? getPageHref(page) : undefined);
     const safeCurrentPage = Math.min(Math.max(currentPage, 0), Math.max(totalPages - 1, 0));
   
     const handleFirst = () => onPageChange(0);
@@ -43,13 +71,14 @@ export const CustomPagination = ({ totalPages, onPageChange, currentPage = 0 }) 
       for (let i = startPage; i <= endPage -1; i++) {
         if (i >= 0 && i < totalPages) {
           pages.push(
-            <button
+            <PageControl
               key={i}
+              href={hrefFor(i)}
               onClick={() => handlePageClick(i)}
               className={i === safeCurrentPage ? 'active' : ''}
             >
               {i + 1}
-            </button>
+            </PageControl>
           );
         }
       }
@@ -59,12 +88,12 @@ export const CustomPagination = ({ totalPages, onPageChange, currentPage = 0 }) 
     return (
         <div className='flex justify-center'>
         <div className="pagination">
-            {safeCurrentPage > 2 && <button onClick={handleFirst}>First</button>}
-            {safeCurrentPage != 0 && <button onClick={handlePrevious} disabled={safeCurrentPage === 0}>Previous</button>}
+            {safeCurrentPage > 2 && <PageControl href={hrefFor(0)} onClick={handleFirst}>First</PageControl>}
+            {safeCurrentPage != 0 && <PageControl href={hrefFor(Math.max(safeCurrentPage - 1, 0))} onClick={handlePrevious} disabled={safeCurrentPage === 0}>Previous</PageControl>}
             {renderPageNumbers()}
-            {totalPages <= 5 && safeCurrentPage != totalPages && <button className={`${safeCurrentPage == (totalPages-1) && "active"}`} onClick={handleLast} >{totalPages}</button>}
-            {safeCurrentPage != (totalPages-1) && <button onClick={handleNext} disabled={safeCurrentPage === totalPages - 1}>Next</button>}
-            {totalPages > 5 && safeCurrentPage != totalPages && <button className={`${safeCurrentPage == (totalPages-1) && "active"}`} onClick={handleLast} >{totalPages}</button>}
+            {totalPages <= 5 && safeCurrentPage != totalPages && <PageControl href={hrefFor(totalPages - 1)} className={`${safeCurrentPage == (totalPages-1) ? "active" : ""}`} onClick={handleLast} >{totalPages}</PageControl>}
+            {safeCurrentPage != (totalPages-1) && <PageControl href={hrefFor(Math.min(safeCurrentPage + 1, totalPages - 1))} onClick={handleNext} disabled={safeCurrentPage === totalPages - 1}>Next</PageControl>}
+            {totalPages > 5 && safeCurrentPage != totalPages && <PageControl href={hrefFor(totalPages - 1)} className={`${safeCurrentPage == (totalPages-1) ? "active" : ""}`} onClick={handleLast} >{totalPages}</PageControl>}
         </div>
     </div>
     );

@@ -136,7 +136,7 @@ export function MenuDrawer({ isOpen, onClose, menu, selectedLocale }) {
             <div className="flex justify-center items-center mobile-overlay-cross absolute right-0 h-[50px] w-[50px] text-[#e0e7f1] text-[2.5em]"><i className="fa fa-times-circle"></i></div>
                 </div>}
             <div className={`mobile-menu-drawer fixed top-0 left-0 bottom-0 h-full z-[110] bg-white w-[85%] transform transition-transform duration-300 ${!active && 'overflow-y-auto '} ${isOpen ? 'active translate-x-0' : '-translate-x-full'}`}>
-                <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Shop by Appliance Type</h4>
+                <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Shop by Appliance Type</p>
                 <MenuMobileNav data={data} active={active} thirdActive={thirdActive} setActive={setActive} setThirdActive={setThirdActive} menu={menu} onClose={handleCloseMenu} />
                 <OtherMenuItems onNavigate={handleCloseMenu} />
             </div>
@@ -192,14 +192,15 @@ function MenuMobileNav({ menu, onClose, active, thirdActive, setThirdActive, set
                     </Link>
                     {item.items.length > 0 && 
                     <div onClick={()=> { setActive(item.id); setThirdActive(''); }} className="flex justify-center items-center sublist-toggle-box w-[50px] h-[50px] border-l-[2px] border-[#e0e7f1]"><div className="mobile-arrow-right"></div></div>}
-                    {item.items.length > 0 && active == item.id && <SecondLevel data={data} setActive={setActive} thirdActive={thirdActive} setThirdActive={setThirdActive}  onClose={onClose} item={item} />}
+                    {/* Always in the HTML (hidden until opened) so Google can crawl the links - JS Rendering Audit */}
+                    {item.items.length > 0 && <SecondLevel hidden={active != item.id} data={data} setActive={setActive} thirdActive={thirdActive} setThirdActive={setThirdActive}  onClose={onClose} item={item} />}
                 </span>
             ))}
         </nav>
     );
 }
 
-function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, data }) {
+function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, data, hidden }) {
     const isBrandsMenu = normalizeTitle(item.title).toLowerCase() === 'brands';
 
     if (isBrandsMenu) {
@@ -223,7 +224,7 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
         );
 
         return (
-            <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto`}>
+            <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
                 <div className="nav-item-mobile back-first-level bg-[#8eb3e8]" onClick={() => { setThirdActive(''); setActive(''); }}>
                     <div className="mobile-menu-toggle">
                         <div className="mobile-arrow-left"></div>
@@ -267,7 +268,7 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
     }
 
     return(
-    <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${!setThirdActive && 'overflow-y-auto'}`}>
+    <div className={`second-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[112] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
     <div className='flex flex-col h-full justify-between pb-4'>
        <div>
         <div className="nav-item-mobile back-first-level bg-[#8eb3e8]" onClick={()=> { setThirdActive(''); setActive(''); }}>
@@ -291,11 +292,11 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
              </Link>
              {item.items.length > 0 && 
              <div onClick={()=> setThirdActive(item.id)} className="flex justify-center items-center sublist-toggle-box w-[50px] h-[50px] border-l-[2px] border-[#e0e7f1]"><div className="mobile-arrow-right"></div></div>}
-             {item.items.length > 0 && thirdActive == item.id && <ThirdLevel data={data} onClose={onClose} item={item} setThirdActive={setThirdActive} />}
+             {item.items.length > 0 && <ThirdLevel hidden={hidden || thirdActive != item.id} data={data} onClose={onClose} item={item} setThirdActive={setThirdActive} />}
          </span>
         })}
         </div>
-        <USPSMenu data={data} onNavigate={onClose} />
+        {!hidden && <USPSMenu data={data} onNavigate={onClose} />}
         </div>
         {/* {getViewAllCategoryLabel(item.title) && <span key={item.id} className="flex justify-between font-bold border-b-[2px] ">
              <Link
@@ -312,9 +313,9 @@ function SecondLevel({ item, setActive, onClose, thirdActive, setThirdActive, da
     )
 }
 
-function ThirdLevel({ item, onClose, setThirdActive, data }) {
+function ThirdLevel({ item, onClose, setThirdActive, data, hidden }) {
     return (
-    <div className={`third-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[120] bg-white overflow-y-auto`}>
+    <div className={`third-level-items fixed w-full top-0 left-0 bottom-0 h-full z-[120] bg-white overflow-y-auto ${hidden ? 'hidden' : ''}`}>
         <div className='flex flex-col h-full justify-between pb-4'>
 
 <div>
@@ -351,7 +352,7 @@ function ThirdLevel({ item, onClose, setThirdActive, data }) {
                 </Link>
             </span>}
             </div>
-        <USPSMenu data={data} onNavigate={onClose} />
+        {!hidden && <USPSMenu data={data} onNavigate={onClose} />}
         </div>
 
     </div>
@@ -360,7 +361,7 @@ function ThirdLevel({ item, onClose, setThirdActive, data }) {
 function Account({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>My Account</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>My Account</p>
             <div className='py-[10px]'>
                 <Link to="/account" className="relative block py-[5px] pl-[35px]" onClick={onNavigate}>
                     <i className="fa fa-user text-[19.2px] absolute left-[10px] top-1/2 -translate-y-1/2"></i>
@@ -378,7 +379,7 @@ function Account({ onNavigate }) {
 function Contact({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Contact us</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Contact us</p>
 
             <div className="mobile-menu-footer-links py-[10px]">
                 <div className="mobile-menu-footer-contact-box py-[5px]">
@@ -427,7 +428,7 @@ function Contact({ onNavigate }) {
                         </div>
                     </div>
                 </a></div>
-                <div className="mobile-menu-footer-contact-box py-[5px]"><a href="https://www.youtube.com/channel/UCG7Wp7MygDui7EDEB9URjBQ" onClick={onNavigate}>
+                <div className="mobile-menu-footer-contact-box py-[5px]"><a href="https://www.youtube.com/channel/UCG7Wp7MygDui7EDEB9URjBQ" target="_blank" rel="noopener noreferrer" onClick={onNavigate}>
                     <div className="mobile-link">
                         <div className="mobile-footer-contact-heading relative pl-[35px]">
                             <div className="mobile-footer-icon absolute left-[10px] top-[2px]"><i className="text-[19.2px] fa fa-youtube-play"></i></div>
@@ -444,7 +445,7 @@ function Contact({ onNavigate }) {
 function CustomerService({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Customer Service</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Customer Service</p>
             <div className="mobile-menu-footer-links py-[10px]">
                 <a href="/contactus" onClick={onNavigate}>
                     <li className="mobile-link relative font-bold py-[5px] pl-[35px]">
@@ -475,7 +476,7 @@ function CustomerService({ onNavigate }) {
 function Blog({ onNavigate }) {
     return (
         <>
-            <h4 className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Statewide Blog</h4>
+            <p className='m-0 bg-[#e0e7f1] text-[#1e5097] py-[5px] px-[10px] font-bold'>Statewide Blog</p>
             <div className="mobile-menu-footer-links py-[10px]">
                <a href="/blogs" onClick={onNavigate}>
                     <li className="mobile-link relative font-bold py-[5px] pl-[35px]">

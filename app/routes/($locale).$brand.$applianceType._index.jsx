@@ -3,7 +3,7 @@ import {getPaginationVariables} from '@shopify/hydrogen';
 import invariant from 'tiny-invariant';
 import {CollectionPage, Article, AnnouncementDetail} from '~/components';
 import {useLoaderData} from 'react-router';
-import {seoPayload, customCollectionHeading} from '~/lib/seo.server';
+import {seoPayload, withGridItemList, customCollectionHeading} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server';
 import {
   COLLECTION_QUERY,
@@ -13,6 +13,7 @@ import {
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {fetchAnnouncements} from '~/lib/announcements';
 import {getRouteSeoMeta} from '~/lib/meta';
+import {getCollectionPrerender} from '~/lib/collectionPrerender.server';
 
 export const meta = ({matches}) => getRouteSeoMeta(matches);
 
@@ -119,7 +120,21 @@ export async function loader({params, request, context}) {
       });
     }
 
+    // First page of products + SEO copy in the server HTML (JS Rendering Audit).
+    const prerender = await getCollectionPrerender({
+      context,
+      request,
+      vendor: brandCollection?.title?.replace(/ spare parts/g, ''),
+      applianceType: applianceCollection?.title?.replace(/ spare parts/g, ''),
+      partType: partCollection?.title?.replace(/ spare parts/g, ''),
+      model,
+      searchQuery: existItem?.searchQuery || '',
+      noFilter: existItem?.noFilter || false,
+    });
+    // Schema ItemList in the same order as the product grid.
+    seo = withGridItemList(seo, prerender?.search?.hits);
     return json({
+      prerender,
       searchQuery: existItem?.searchQuery,
       noFilter: existItem?.noFilter || false,
       item:{collection:collection, brandCollection:brandCollection, partCollection:partCollection, applianceCollection:applianceCollection, title:collection?.title, custom_title:existItem.custom_title, heading:customCollectionHeading({existItem, collection}), top_description:existItem.top_description, below_description:existItem.below_description},
@@ -222,7 +237,22 @@ export async function loader({params, request, context}) {
       }
     }
   }
+  const {vendor, appliance_type, part_type} = getCollectionFilterTitle(
+    brandCollection,
+    applianceTypeCollection,
+  );
+  const prerender = await getCollectionPrerender({
+    context,
+    request,
+    vendor,
+    applianceType: appliance_type,
+    partType: part_type,
+    model,
+  });
+  // Schema ItemList in the same order as the product grid.
+  seo = withGridItemList(seo, prerender?.search?.hits);
   return json({
+    prerender,
     brandCollection,
     applianceTypeCollection,
     model,
@@ -232,7 +262,7 @@ export async function loader({params, request, context}) {
 export default function BrandPage() {
 
   let {applianceTypeCollection, brandCollection, model, pageType,
-    item, article, articles, blogs,recentlyViewedBlogs,  announcement, announcements, announcementQuery, searchQuery, noFilter} =
+    item, article, articles, blogs,recentlyViewedBlogs,  announcement, announcements, announcementQuery, searchQuery, noFilter, prerender} =
     useLoaderData();
   
     // console.log("pageTypepageType",pageType)
@@ -268,6 +298,7 @@ export default function BrandPage() {
       noFilter={noFilter || false}
       model={model}
       item={item}
+      prerender={prerender}
     />
   }
 
@@ -311,6 +342,7 @@ export default function BrandPage() {
       applianceType={appliance_type}
       partType={part_type}
       model={model}
+      prerender={prerender}
     />
   );
 }

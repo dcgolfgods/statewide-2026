@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import MegaMenuPanel from './MegaMenuPanel';
 
 /** Pin mega menu open for DevTools — set false before production */
 export const MEGA_MENU_DEBUG_PIN_OPEN = false;
@@ -6,29 +6,19 @@ export const MEGA_MENU_DEBUG_PIN_OPEN = false;
 export const MEGA_MENU_DEBUG_PIN_INDEX = 0;
 
 /**
- * SSR shell: desktop mega menu loads from MegaMenuDesktop.client.jsx
- * so it is excluded from the Oxygen/Remix server worker bundle.
+ * Desktop mega menu panel for one top-level item.
+ *
+ * Rendered on the server for every item (JS Rendering Audit) so all menu
+ * links are in the first HTML; `open` only shows or hides it, the same way
+ * hovering did before. Hidden panels use display:none, so their lazy images
+ * are not downloaded until the panel is opened.
  */
-function MegaMenuDesktop(props) {
-  const [ClientComponent, setClientComponent] = useState(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    import('./MegaMenuDesktop.client').then((mod) => {
-      if (isMounted) {
-        setClientComponent(() => mod.default);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (!ClientComponent) {
-    return null;
-  }
-
-  return <ClientComponent {...props} />;
+function MegaMenuDesktop({open = true, ...props}) {
+  return (
+    <div className={open ? '' : 'hidden'} aria-hidden={open ? undefined : true}>
+      <MegaMenuPanel {...props} />
+    </div>
+  );
 }
 
 export default MegaMenuDesktop;

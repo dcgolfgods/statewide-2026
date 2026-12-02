@@ -22,13 +22,21 @@ import {
 } from '~/lib/utils';
 import {CollectionPage, Page, Blogs, EGRC, Announcements} from '~/components';
 import {ProductPage} from '~/components';
-import {seoPayload, customCollectionHeading} from '~/lib/seo.server';
+import {seoPayload, customCollectionHeading, withGridItemList} from '~/lib/seo.server';
 import {metaDescription} from '../lib/meta-description.server';
 import { getCollectionDataUsingMetaobject } from '~/lib/shopifyAdminMetaobjects';
 import {fetchAnnouncements} from '~/lib/announcements';
 import {getRouteSeoMeta} from '~/lib/meta';
+import {getCollectionPrerender} from '~/lib/collectionPrerender.server';
+import {getCollectionHeading} from '~/lib/collectionHeadings';
 
-export const meta = ({matches}) => getRouteSeoMeta(matches);
+export const meta = ({matches, location}) => {
+  // SEO-approved meta titles for listed collection URLs (GoodDay #4420).
+  const heading = getCollectionHeading(location?.pathname);
+  return heading?.title
+    ? getRouteSeoMeta(matches, {title: heading.title, titleTemplate: '%s'})
+    : getRouteSeoMeta(matches);
+};
 
 const pages = ["appliance-service",'conditions-of-use','ssl-secure','privacy-policy','reviews','commercial-credit-application','findyourmodel','service-repairs','contactus','deliveries-returns','aboutus',"coronavirus-update",'all-brands','trade-promotion-terms-conditions']
 
@@ -147,7 +155,21 @@ export async function loader({params, request, context}) {
         });
       }
 
+      // First page of products + SEO copy in the server HTML (JS Rendering Audit).
+      const prerender = await getCollectionPrerender({
+        context,
+        request,
+        vendor: brandCollection?.title?.replace(/ spare parts/g, ''),
+        applianceType: applianceCollection?.title?.replace(/ spare parts/g, ''),
+        partType: partCollection?.title?.replace(/ spare parts/g, ''),
+        model,
+        searchQuery: existItem?.searchQuery || '',
+        noFilter: existItem?.noFilter || false,
+      });
+      // Schema ItemList in the same order as the product grid.
+      seo = withGridItemList(seo, prerender?.search?.hits);
       return json({
+        prerender,
         searchQuery: existItem?.searchQuery,
         noFilter: existItem?.noFilter || false,
         item:{collection:collection, brandCollection:brandCollection, partCollection:partCollection, applianceCollection:applianceCollection, title:collection?.title, custom_title:existItem.custom_title, heading:customCollectionHeading({existItem, collection}), top_description:existItem.top_description, below_description:existItem.below_description},
@@ -234,7 +256,22 @@ export async function loader({params, request, context}) {
       
     }
   }
+  let prerender = null;
+  if (pageType != 'product') {
+    const {vendor, appliance_type, part_type} = getCollectionFilterTitle(brandCollection);
+    prerender = await getCollectionPrerender({
+      context,
+      request,
+      vendor,
+      applianceType: appliance_type,
+      partType: part_type,
+      model,
+    });
+    // Schema ItemList in the same order as the product grid.
+    seo = withGridItemList(seo, prerender?.search?.hits);
+  }
   return json({
+    prerender,
     brandCollection,
     model,
     pageType,
@@ -264,7 +301,8 @@ export default function BrandPage() {
     articles,
     searchQuery,
     recentlyViewedBlogs,
-    noFilter
+    noFilter,
+    prerender,
   } = useLoaderData();
   if(pageType == 'google-reviews'){
     return <EGRC />
@@ -301,6 +339,7 @@ export default function BrandPage() {
       noFilter={noFilter || false}
       model={model}
       item={item}
+      prerender={prerender}
     />
   }
   if (pageType == 'product') {
@@ -323,6 +362,7 @@ export default function BrandPage() {
       model={model}
       noFilter={noFilter || false}
       searchQuery={searchQuery || ""}
+      prerender={prerender}
     />
   );
 }
