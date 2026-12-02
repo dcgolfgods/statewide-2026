@@ -10,7 +10,7 @@ import {
   IconUp,
   IconDown,
 } from '~/components';
-import { productAvaibilityLabel, handleize, elementInViewport, calculatePriceIncludingTax, DEFAULT_LOCALE, convertTitleToHandle, businessDays, multiBuyCalc, getDelayedAvailability, getExpectedMonth } from '~/lib/utils';
+import { productAvaibilityLabel, handleize, elementInViewport, calculatePriceIncludingTax, DEFAULT_LOCALE, convertTitleToHandle, businessDays, multiBuyCalc, getDelayedAvailability, getExpectedMonth, isNlaAvailability } from '~/lib/utils';
 import { UpsellProducts } from './UpsellProducts';
 import { useCart } from '~/components/cartContext';
 import { gtag_report_conversion, viewKlaviyoProduct } from './KlaviyoEvent';
@@ -252,7 +252,8 @@ function ProductPage({ product, shop, recommended }) {
     binNo: product?.bin_no?.value,
     qauntity: product?.selectedVariant?.quantityAvailable,
     active: product?.is_active_value?.value == "1" || product?.is_active?.value == 1 ? true : false,
-    is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false
+    is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false,
+    availability: product?.sybiz_availability?.value,
   })
   const compatibility = product?.compatibility?.value == "true" ? true : false;
 
@@ -467,7 +468,8 @@ export function ProductForm({ tradeCustomer, variants, priceScaleFound, qtyPrice
     binNo: product?.bin_no?.value,
     qauntity: product?.selectedVariant?.quantityAvailable,
     active: product?.is_active_value?.value == "1" || product?.is_active_value?.value == 1 ? true : false,
-    is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false
+    is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false,
+    availability: product?.sybiz_availability?.value,
   })
   const { bin_no, qauntity, is_active_value } = product;
   const quantityAvailable = product?.selectedVariant?.quantityAvailable;
@@ -480,7 +482,7 @@ export function ProductForm({ tradeCustomer, variants, priceScaleFound, qtyPrice
   let { text, deliveryValue } = businessDays({
     binNo: product?.bin_no?.value,
     qauntity: product?.selectedVariant?.quantityAvailable,
-    active: product?.is_active_value?.value == "1" || product?.is_active_value?.value == 1 ? true : false,
+    active: (product?.is_active_value?.value == "1" || product?.is_active_value?.value == 1) && !isNlaAvailability(product?.sybiz_availability?.value),
     delivery,
     is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false
   });

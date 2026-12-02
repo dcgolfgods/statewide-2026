@@ -2825,8 +2825,14 @@ export const convertTitleToHandle = (title) => {
   return collectionHandle
 }
 
+// Sybiz availability "NLA" (no longer available): the part can't be ordered,
+// so the website treats it the same as an inactive part.
+export const isNlaAvailability = (availability) =>
+  String(availability ?? '').trim().toUpperCase() === 'NLA';
+
 export const productAvaibilityLabel = (data) => {
-  const { binNo, qauntity, active, is_always_in_stock } = data;
+  const { binNo, qauntity, is_always_in_stock, availability } = data;
+  const active = data.active && !isNlaAvailability(availability);
   let label = "No Longer Available";
   // console.log("active",data);
   if (active == true) {

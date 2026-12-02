@@ -383,7 +383,10 @@ function productLifecycleStatus({product, variant}) {
   const hasBin = Boolean(binNo && binNo !== 'null');
   const quantity = Number(variant?.quantityAvailable ?? 0);
 
-  if (!active) return 'discontinued';
+  const nla =
+    String(product?.sybiz_availability?.value ?? '').trim().toUpperCase() ===
+    'NLA';
+  if (!active || nla) return 'discontinued';
   if (!hasBin || (quantity <= 0 && !isAlwaysInStock)) return 'special-order';
   if (!variant?.availableForSale) return 'out-of-stock';
   return 'in-stock';

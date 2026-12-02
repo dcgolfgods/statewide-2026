@@ -46,7 +46,9 @@ const [addingProduct,setAddingProduct] = useState(false);
     binNo:product?.meta?.product_extended_property?.bin_no,
     qauntity:product?.inventory_quantity,
     active:product?.meta?.product_extended_property?.is_active_value == "1" || product?.meta?.product_extended_property?.is_active_value == 1 ? true : false,
-    is_always_in_stock: product?.meta?.product_extended_property?.is_always_in_stock == "1" || product?.meta?.product_extended_property?.is_always_in_stock == 1 ? true : false
+    is_always_in_stock: product?.meta?.product_extended_property?.is_always_in_stock == "1" || product?.meta?.product_extended_property?.is_always_in_stock == 1 ? true : false,
+    // Needs Algolia to index the custom.sybiz_availability metafield.
+    availability: product?.meta?.custom?.sybiz_availability,
   })
   // Needs Algolia to index the custom.sybiz_availability metafield.
   const delayed = getDelayedAvailability(product?.meta?.custom?.sybiz_availability, stockLabel);
