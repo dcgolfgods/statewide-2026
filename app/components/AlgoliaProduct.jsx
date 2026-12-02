@@ -152,7 +152,9 @@ const [addingProduct,setAddingProduct] = useState(false);
     })
   }
   let countryCode = selectedLocale?.currency || 'AUD';
-  if(!product?.shopify){
+  // Shopify prices (product.shopify) already have the market price; trade
+  // scale prices are AU ex-GST, so they still go through the tax calculation.
+  if(!product?.shopify || priceScaleFound){
     price = calculatePriceIncludingTax(price,countryCode);
   }else{
     price = parseFloat(price);
@@ -271,7 +273,7 @@ const [addingProduct,setAddingProduct] = useState(false);
             {stockLabel  != "No Longer Available" ? <div className="flex gap-4">
               <div className="w-full flex gap-4 xs justify-start px-[4px] lg:px-4  font-bold text-[16px]">
                 {/* <Money withoutTrailingZeros data={price} /> */}
-                { findItem?.length > 0 && !priceScaleFound && 'From '}${price?.toFixed(2)} {selectedLocale?.currency=="NZD"?"NZ":""}
+                {product?.pricePending ? <span className="invisible">$0.00</span> : <>{ findItem?.length > 0 && !priceScaleFound && 'From '}${price?.toFixed(2)} {selectedLocale?.currency=="NZD"?"NZ":""}</>}
                 {/* {isDiscounted(price, compareAtPrice) && (
                   <CompareAtPrice
                     className={'opacity-50'}
