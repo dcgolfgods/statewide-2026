@@ -5,6 +5,16 @@ import {Image} from '@shopify/hydrogen';
 import {useState, useEffect} from 'react';
 import {HOME_SLIDES} from './home-slider-data';
 
+// A slide with no url (e.g. a notice banner) is shown without a link.
+const SlideLink = ({to, className, children}) =>
+  to ? (
+    <Link to={to} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+
 export function HomeSlider() {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -40,24 +50,26 @@ export function HomeSlider() {
             {HOME_SLIDES.map((image, index) => (
               <SwiperSlide key={index}>
                 <div className="relative w-full h-full">
-                  <Link to={image.url} className="hidden lg:block w-full">
+                  <SlideLink to={image.url} className="hidden lg:block w-full">
                     <Image
                       className="w-full object-cover"
+                      alt={image.alt || ''}
                       src={image.img}
                       sizes="(min-width: 1024px) 1140px, 100vw"
                       fetchPriority="low"
                       loading="lazy"
                     />
-                  </Link>
-                  <Link to={image.url} className="block lg:hidden w-full">
+                  </SlideLink>
+                  <SlideLink to={image.url} className="block lg:hidden w-full">
                     <Image
                       className="w-full object-cover"
+                      alt={image.alt || ''}
                       src={image.mobImg}
                       sizes="100vw"
                       fetchPriority={index === 0 ? 'high' : 'low'}
                       loading={index === 0 ? 'eager' : 'lazy'}
                     />
-                  </Link>
+                  </SlideLink>
                 </div>
               </SwiperSlide>
             ))}
