@@ -2879,7 +2879,10 @@ const MONTH_NAMES = [
 // custom.sybiz_expected_date (YYYY-MM-DD; D/M/YYYY is accepted too). The
 // website shows the month after that date, e.g. 1/11/2026 -> "December 2026".
 // Returns null when there is no valid date, the part isn't a special order,
-// or the month shown would already be in the past.
+// the month shown would already be in the past, or the date is Sybiz's
+// "we don't really know" placeholder (year 2050 or later, e.g. 01/01/2050).
+const PLACEHOLDER_YEAR = 2050;
+
 export const getExpectedMonth = (dateValue, stockLabel, now = new Date()) => {
   if (stockLabel !== 'Special Order') return null;
   const value = String(dateValue ?? '').trim();
@@ -2896,6 +2899,7 @@ export const getExpectedMonth = (dateValue, stockLabel, now = new Date()) => {
     return null;
   }
   if (!year || month < 1 || month > 12) return null;
+  if (year >= PLACEHOLDER_YEAR) return null;
 
   // One month after the Sybiz date (December rolls over to January).
   const shown = year * 12 + (month - 1) + 1;
