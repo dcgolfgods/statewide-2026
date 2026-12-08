@@ -487,7 +487,11 @@ export function ProductForm({ tradeCustomer, variants, priceScaleFound, qtyPrice
     is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false
   });
   const delayed = getDelayedAvailability(product?.sybiz_availability?.value, stockLabel);
-  const expectedMonth = getExpectedMonth(product?.sybiz_expected_date?.value, stockLabel);
+  // Only Delayed / ETA Unconfirmed parts show the expected month (per Lucy):
+  // a normal special order with a leftover Sybiz date keeps the usual layout.
+  const expectedMonth = delayed
+    ? getExpectedMonth(product?.sybiz_expected_date?.value, stockLabel)
+    : null;
 
   let attributes = [];
   if (stockLabel == "Special Order") {
