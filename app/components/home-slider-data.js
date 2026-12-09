@@ -1,5 +1,12 @@
 export const HOME_SLIDES = [
   {
+    // Christmas trading banner (#4539): desktop 2094 x 350, mobile 2094 x 400.
+    img: 'https://cdn.shopify.com/s/files/1/0799/5929/4245/files/Christmas_webbaner_Desktop.png',
+    mobImg:
+      'https://cdn.shopify.com/s/files/1/0799/5929/4245/files/Christmas_webbaner_Mobile.png',
+    alt: "This Christmas it's business as usual! Orders, enquiries and dispatch continue, except on public holidays.",
+  },
+  {
     img: 'https://cdn.shopify.com/s/files/1/0799/5929/4245/files/Desktop_Pacvac_Superpro.webp?v=1782275641',
     url: '/new-commercial-equipment',
     mobImg:
