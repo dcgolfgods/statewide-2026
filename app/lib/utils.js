@@ -2860,6 +2860,9 @@ const DELAYED_AVAILABILITY = {
   },
   delayed: {
     label: 'Special Order - Arriving Soon',
+    // Only Delayed parts show the expected month. No ETA (ETA Unconfirmed)
+    // parts have no real date, so no month is shown (per Lucy, #4477).
+    showExpectedMonth: true,
     message:
       'This part is ordered from our supplier. Our supplier is expecting new stock of this part soon. Orders placed now will be fulfilled and dispatched as soon as the part is available.',
   },

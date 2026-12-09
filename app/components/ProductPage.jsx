@@ -487,9 +487,9 @@ export function ProductForm({ tradeCustomer, variants, priceScaleFound, qtyPrice
     is_always_in_stock: product?.is_always_in_stock?.value == "1" || product?.is_always_in_stock?.value == 1 ? true : false
   });
   const delayed = getDelayedAvailability(product?.sybiz_availability?.value, stockLabel);
-  // Only Delayed / ETA Unconfirmed parts show the expected month (per Lucy):
-  // a normal special order with a leftover Sybiz date keeps the usual layout.
-  const expectedMonth = delayed
+  // Only Delayed parts show the expected month (per Lucy, #4477). No ETA parts
+  // and normal special orders never show a month, even with a Sybiz date.
+  const expectedMonth = delayed?.showExpectedMonth
     ? getExpectedMonth(product?.sybiz_expected_date?.value, stockLabel)
     : null;
 
