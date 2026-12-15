@@ -145,7 +145,14 @@ const SearchForm = ({ params }) => {
     };
   }, []);
   
+    // Each keystroke starts a new search. Replies can come back out of order
+    // (e.g. "fi" after "filter"), so only the newest search may update the
+    // dropdown (#4548).
+    const latestSearchId = useRef(0);
+
     const handleSearch = async () => {
+        const searchId = ++latestSearchId.current;
+        const isStale = () => searchId !== latestSearchId.current;
         try {
             const trimmed = (searchTerm || '').trim();
             if (trimmed.length < 2) {
@@ -162,10 +169,14 @@ const SearchForm = ({ params }) => {
                 }),
                 suggestionsIndex?.search(trimmed, {
                     hitsPerPage: 6,
+                    // Part numbers: don't suggest a different number that is
+                    // one typo away (e.g. 4055578787 -> 4055578837, #4548).
+                    allowTyposOnNumericTokens: false,
                 }).catch(() => ({hits: []})),
                 // "03.14.55" etc.: the exact part goes first (see partNumberSearch.js)
                 findExactPartNumberHits(index, trimmed),
             ]);
+            if (isStale()) return;
 
             const productHits = withExactHitsFirst(exactPartHits, productsResponse?.hits || []).slice(0, 5);
             setResults(productHits);
@@ -188,6 +199,7 @@ const SearchForm = ({ params }) => {
             setSuggestions(Array.from(new Set(suggestions)).slice(0, 6));
 
         } catch (error) {   
+            if (isStale()) return;
             setResults([]);
             setSuggestions([]);
         }
