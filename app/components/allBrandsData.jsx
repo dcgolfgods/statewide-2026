@@ -92,6 +92,10 @@ export const allBrandsData = [
         "img": "https://cdn.shopify.com/s/files/1/0799/5929/4245/files/dishlex.webp?v=1715620708"
     },
     {
+        "link": "/dyson",
+        "img": "https://cdn.shopify.com/s/files/1/0799/5929/4245/files/DYSON_LOGO.png"
+    },
+    {
         "link": "/elba",
         "img": "https://cdn.shopify.com/s/files/1/0799/5929/4245/files/elba.webp?v=1715620709"
     },
