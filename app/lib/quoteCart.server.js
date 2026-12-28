@@ -1,4 +1,5 @@
 import {adminGraphql} from '~/lib/shopifyAdminMetaobjects';
+import {productAvaibilityLabel} from '~/lib/utils';
 
 export const QUOTE_CART_ATTRIBUTE = 'quote_cart';
 export const QUOTE_REF_ATTRIBUTE = 'quote_ref';
@@ -6,6 +7,9 @@ export const QUOTE_LINE_SKU_ATTRIBUTE = '_sku';
 export const QUOTE_LINE_PRICE_ATTRIBUTE = '_quote_price';
 export const QUOTE_LINE_KEY_ATTRIBUTE = '_quote_key';
 export const QUOTE_LINE_NOTES_ATTRIBUTE = '_notes';
+// Same note the product page adds. Checkout uses it to hide express shipping and
+// to show the special order label, warning and tick box.
+export const QUOTE_LINE_SPECIAL_ATTRIBUTE = '_special';
 const QUOTE_CART_FLAG = 'quote_cart';
 
 /**
@@ -192,6 +196,35 @@ const STOREFRONT_PRODUCTS_QUERY = `#graphql
   }
 `;
 
+const VARIANTS_AVAILABILITY_QUERY = `#graphql
+  query QuoteCartAvailability(
+    $ids: [ID!]!
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    nodes(ids: $ids) {
+      ... on ProductVariant {
+        id
+        quantityAvailable
+        product {
+          bin_no: metafield(namespace: "product_extended_property", key: "bin_no") {
+            value
+          }
+          is_active_value: metafield(namespace: "product_extended_property", key: "is_active_value") {
+            value
+          }
+          is_always_in_stock: metafield(namespace: "product_extended_property", key: "is_always_in_stock") {
+            value
+          }
+          sybiz_availability: metafield(namespace: "custom", key: "sybiz_availability") {
+            value
+          }
+        }
+      }
+    }
+  }
+`;
+
 const CART_CREATE_MUTATION = `#graphql
   mutation QuoteCartCreate($input: CartInput!) {
     cartCreate(input: $input) {
@@ -264,6 +297,44 @@ async function findVariantsBySkus(env, storefront, skus) {
   return variantsBySku;
 }
 
+/**
+ * IDs of the variants the website shows as "Special Order" right now.
+ * If the lookup fails the quote link is still created, without the note.
+ */
+async function findSpecialOrderVariantIds(storefront, variantIds) {
+  const ids = [...new Set(variantIds)];
+  const specialOrderIds = new Set();
+  if (!ids.length) return specialOrderIds;
+
+  try {
+    const data = await storefront.query(VARIANTS_AVAILABILITY_QUERY, {
+      variables: {
+        ids,
+        country: storefront.i18n.country,
+        language: storefront.i18n.language,
+      },
+      cache: storefront.CacheNone(),
+    });
+
+    for (const variant of data?.nodes || []) {
+      if (!variant?.id) continue;
+      const {product} = variant;
+      const label = productAvaibilityLabel({
+        binNo: product?.bin_no?.value,
+        qauntity: variant.quantityAvailable,
+        active: product?.is_active_value?.value == '1',
+        is_always_in_stock: product?.is_always_in_stock?.value == '1',
+        availability: product?.sybiz_availability?.value,
+      });
+      if (label === 'Special Order') specialOrderIds.add(variant.id);
+    }
+  } catch (error) {
+    console.error('quoteCart special order lookup failed', error);
+  }
+
+  return specialOrderIds;
+}
+
 function buildNotFoundMessage(addedCount, notFound) {
   if (!notFound.length) {
     return `${addedCount} SKU${addedCount === 1 ? '' : 's'} added.`;
@@ -293,6 +364,11 @@ export async function createQuoteCart({
     items.map((item) => item.sku),
   );
 
+  const specialOrderIds = await findSpecialOrderVariantIds(
+    storefront,
+    [...variantsBySku.values()].map((variant) => variant.id),
+  );
+
   const added = [];
   const notFound = [];
   const invalid = [];
@@ -316,6 +392,10 @@ export async function createQuoteCart({
     const attributes = [
       {key: QUOTE_LINE_SKU_ATTRIBUTE, value: variant.sku},
     ];
+
+    if (specialOrderIds.has(variant.id)) {
+      attributes.push({key: QUOTE_LINE_SPECIAL_ATTRIBUTE, value: 'true'});
+    }
 
     if (item.price) {
       attributes.push({
